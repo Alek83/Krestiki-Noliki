@@ -191,3 +191,36 @@
 
 #### Result
 All game result banners now display in a single, elegant modal window with cohesive design language matching the target audience (women 25-40 years old).
+
+---
+
+### December 14, 2025 - UI Simplification: Removed Copy Button
+
+**Phase:** Implementation - UI Refinement ✅
+**Status:** Complete
+**Duration:** 5 minutes
+
+#### Changes Made
+- ✅ Removed "Скопировать" (Copy) button from promo code display
+- ✅ Cleaned up related code:
+  - Removed `copied` state variable
+  - Removed `handleCopy` function
+  - Removed copy button JSX
+- ✅ Updated CSS styles:
+  - Removed `.copyButton` styles
+  - Adjusted `.promoCodeBox` margin-bottom
+  - Cleaned up accessibility media query
+
+#### Technical Details
+- **Files Modified:**
+  - `src/components/GameResultModal/GameResultModal.jsx`
+  - `src/components/GameResultModal/GameResultModal.module.css`
+
+#### User Experience
+- ✅ Cleaner, simpler interface
+- ✅ Promo code still prominently displayed
+- ✅ Less cluttered modal window
+- ✅ Users can manually copy the code if needed
+
+#### Result
+Modal window now shows promo code without the copy button, creating a cleaner and more elegant presentation.

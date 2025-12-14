@@ -7,7 +7,6 @@ import { useState, useEffect } from 'react';
 import styles from './GameResultModal.module.css';
 
 function GameResultModal({ gameStatus, promoCode, onReplay }) {
-  const [copied, setCopied] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   
   // Show modal only when game ends
@@ -21,16 +20,6 @@ function GameResultModal({ gameStatus, promoCode, onReplay }) {
       setIsVisible(false);
     }
   }, [shouldShow]);
-  
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(promoCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy:', err);
-    }
-  };
   
   const handleReplay = () => {
     setIsVisible(false);
@@ -86,12 +75,6 @@ function GameResultModal({ gameStatus, promoCode, onReplay }) {
             <div className={styles.promoCodeBox}>
               <span className={styles.promoCode}>{promoCode}</span>
             </div>
-            <button 
-              className={styles.copyButton}
-              onClick={handleCopy}
-            >
-              {copied ? '✓ Скопировано!' : '📋 Скопировать'}
-            </button>
           </div>
         )}
         
