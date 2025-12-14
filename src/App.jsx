@@ -8,6 +8,7 @@ import GameBoard from './components/GameBoard/GameBoard.jsx';
 import StatusDisplay from './components/StatusDisplay/StatusDisplay.jsx';
 import PromoCodeDisplay from './components/PromoCodeDisplay/PromoCodeDisplay.jsx';
 import ReplayButton from './components/ReplayButton/ReplayButton.jsx';
+import TelegramTest from './components/TelegramTest/TelegramTest.jsx';
 import './styles/theme.css';
 
 function App() {
@@ -47,6 +48,9 @@ function App() {
         onClick={resetGame}
         gameStatus={gameStatus}
       />
+      
+      {/* Development only - remove before production */}
+      <TelegramTest />
     </div>
   );
 }

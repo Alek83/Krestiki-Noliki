@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegram Bot Test</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%);
+    }
+    
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      background: linear-gradient(135deg, #e91e63, #9c27b0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #e91e63, #9c27b0);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 5px;
+      transition: transform 0.2s;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #output {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-weight: 600;
+    }
+    
+    .status.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+    }
+    
+    .status.info {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 Telegram Bot Test</h1>
+    <p>Проверка интеграции с Telegram ботом</p>
+    
+    <div class="controls">
+      <button onclick="checkConfig()">🔍 Проверить конфигурацию</button>
+      <button onclick="sendTestMessage()">📤 Отправить тест</button>
+      <button onclick="testWin()">🎉 Тест: Победа</button>
+      <button onclick="testLoss()">💻 Тест: Проигрыш</button>
+      <button onclick="runAll()">🚀 Запустить все тесты</button>
+    </div>
+    
+    <div id="output"></div>
+  </div>
+  
+  <script type="module">
+    const output = document.getElementById('output');
+    
+    function log(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString('ru-RU');
+      output.innerHTML += `[${timestamp}] ${message}\n`;
+      output.scrollTop = output.scrollHeight;
+    }
+    
+    function clearLog() {
+      output.innerHTML = '';
+    }
+    
+    window.checkConfig = function() {
+      clearLog();
+      log('🔍 Проверка конфигурации...');
+      
+      const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+      const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+      
+      log('-----------------------------------');
+      log(`BOT_TOKEN: ${BOT_TOKEN ? '✅ Configured' : '❌ Missing'}`);
+      log(`CHAT_ID: ${CHAT_ID ? '✅ Configured' : '❌ Missing'}`);
+      log('-----------------------------------');
+      
+      if (!BOT_TOKEN || !CHAT_ID) {
+        log('❌ Конфигурация не завершена!', 'error');
+        log('💡 Проверьте файл .env:');
+        log('   VITE_TELEGRAM_BOT_TOKEN=ваш_токен');
+        log('   VITE_TELEGRAM_CHAT_ID=ваш_chat_id');
+        log('⚠️ После изменения .env перезапустите: npm run dev');
+      } else {
+        log('✅ Конфигурация OK!', 'success');
+        log('📱 Можно тестировать отправку сообщений');
+      }
+    };
+    
+    window.sendTestMessage = async function() {
+      clearLog();
+      log('📤 Отправка тестового сообщения...');
+      
+      const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+      const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+      
+      if (!BOT_TOKEN || !CHAT_ID) {
+        log('❌ Сначала настройте бота!', 'error');
+        return;
+      }
+      
+      try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: '🧪 Тестовое сообщение - бот работает!'
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          log('✅ Сообщение отправлено успешно!', 'success');
+          log('📱 Проверьте ваш Telegram чат');
+          log('-----------------------------------');
+          log('Response:', 'info');
+          log(JSON.stringify(data, null, 2));
+        } else {
+          log('❌ Ошибка API:', 'error');
+          log(JSON.stringify(data, null, 2));
+          log('-----------------------------------');
+          log('💡 Возможные причины:');
+          log('  - Неверный bot token');
+          log('  - Неверный chat_id');
+          log('  - Бот не админ в чате');
+        }
+      } catch (error) {
+        log('❌ Ошибка сети:', 'error');
+        log(error.message);
+      }
+    };
+    
+    window.testWin = async function() {
+      clearLog();
+      log('🎉 Тест: Победа с промокодом');
+      
+      const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+      const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+      
+      if (!BOT_TOKEN || !CHAT_ID) {
+        log('❌ Настройте бота сначала!', 'error');
+        return;
+      }
+      
+      const testCode = '12345';
+      log(`📤 Отправка: "Победа! Промокод выдан: ${testCode}"`);
+      
+      try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: `Победа! Промокод выдан: ${testCode}`
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          log('✅ WIN notification sent!', 'success');
+          log('📱 Check Telegram for promo code message');
+        } else {
+          log('❌ Failed:', 'error');
+          log(data.description || 'Unknown error');
+        }
+      } catch (error) {
+        log('❌ Network error:', 'error');
+        log(error.message);
+      }
+    };
+    
+    window.testLoss = async function() {
+      clearLog();
+      log('💻 Тест: Проигрыш');
+      
+      const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+      const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+      
+      if (!BOT_TOKEN || !CHAT_ID) {
+        log('❌ Настройте бота сначала!', 'error');
+        return;
+      }
+      
+      log('📤 Отправка: "Проигрыш"');
+      
+      try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: 'Проигрыш'
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          log('✅ LOSS notification sent!', 'success');
+          log('📱 Check Telegram for loss message');
+        } else {
+          log('❌ Failed:', 'error');
+          log(data.description || 'Unknown error');
+        }
+      } catch (error) {
+        log('❌ Network error:', 'error');
+        log(error.message);
+      }
+    };
+    
+    window.runAll = async function() {
+      clearLog();
+      log('🚀 Запуск всех тестов...');
+      log('===================================');
+      
+      // Test 1: Config
+      log('\n📋 Тест 1: Конфигурация');
+      checkConfig();
+      
+      await new Promise(r => setTimeout(r, 2000));
+      
+      // Test 2: Basic message
+      log('\n📤 Тест 2: Базовое сообщение');
+      await sendTestMessage();
+      
+      await new Promise(r => setTimeout(r, 2000));
+      
+      // Test 3: Win
+      log('\n🎉 Тест 3: Уведомление о победе');
+      await testWin();
+      
+      await new Promise(r => setTimeout(r, 2000));
+      
+      // Test 4: Loss
+      log('\n💻 Тест 4: Уведомление о проигрыше');
+      await testLoss();
+      
+      log('\n===================================');
+      log('✅ Все тесты завершены!', 'success');
+      log('📱 Проверьте Telegram - должно быть 4 сообщения');
+    };
+  </script>
+</body>
+</html>
