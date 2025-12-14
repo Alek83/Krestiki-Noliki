@@ -7,7 +7,7 @@ import { useGameState } from './hooks/useGameState.js';
 import GameBoard from './components/GameBoard/GameBoard.jsx';
 import StatusDisplay from './components/StatusDisplay/StatusDisplay.jsx';
 import GameResultModal from './components/GameResultModal/GameResultModal.jsx';
-import TelegramTest from './components/TelegramTest/TelegramTest.jsx';
+// import TelegramTest from './components/TelegramTest/TelegramTest.jsx'; // Disabled
 import './styles/theme.css';
 
 function App() {
@@ -48,8 +48,8 @@ function App() {
         onReplay={resetGame}
       />
       
-      {/* Development only - remove before production */}
-      <TelegramTest />
+      {/* Development only - Disabled for clean UI */}
+      {/* <TelegramTest /> */}
     </div>
   );
 }
