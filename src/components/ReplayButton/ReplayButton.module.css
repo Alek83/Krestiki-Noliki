@@ -1,23 +1,60 @@
 /* ReplayButton Component Styles */
 
 .replayButton {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  /* Softer gradient with Material Design 3 colors */
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-400) 0%,
+    var(--color-secondary-500) 100%
+  );
   color: white;
   padding: var(--spacing-sm) var(--spacing-xl);
-  border-radius: var(--radius-full);
+  border-radius: var(--shape-full);
   font-size: 1.125rem;
   font-weight: 600;
   cursor: pointer;
   margin: var(--spacing-lg) auto;
   display: block;
-  box-shadow: var(--shadow-md);
-  transition: all var(--transition-normal);
-  animation: fadeIn 0.5s ease;
+  
+  /* Material Design 3 elevation */
+  box-shadow: var(--elevation-2);
+  
+  /* Material Design 3 motion */
+  transition: all var(--duration-medium-2) var(--easing-emphasized);
+  animation: fadeIn var(--duration-long-2) var(--easing-standard);
+  
+  /* Minimum touch target */
+  min-height: 48px;
+  min-width: 200px;
+  
+  /* Prevent double-tap zoom */
+  touch-action: manipulation;
 }
 
 .replayButton:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: var(--elevation-4);
+}
+
+/* Pulse effect on hover */
+.replayButton:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.1);
+  animation: buttonPulse 1.5s infinite;
+}
+
+@keyframes buttonPulse {
+  0%, 100% { 
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 1;
+    transform: scale(1.05);
+  }
 }
 
 .replayButton:active {

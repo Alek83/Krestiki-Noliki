@@ -16,22 +16,60 @@
   margin: 0;
 }
 
-/* Status-specific styles */
+/* Status-specific styles - Enhanced with softer colors */
 .statusDisplay.won {
-  background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+  /* Softer green gradient (Context7: women prefer softer shades) */
+  background: linear-gradient(
+    135deg,
+    #66bb6a 0%,
+    #81c784 50%,
+    #a5d6a7 100%
+  );
   color: white;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--elevation-3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sparkle decorative effect */
+.statusDisplay.won::after {
+  content: '✨';
+  position: absolute;
+  right: var(--spacing-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  opacity: 0.3;
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { 
+    opacity: 0.3;
+    transform: translateY(-50%) scale(1) rotate(0deg);
+  }
+  50% { 
+    opacity: 0.6;
+    transform: translateY(-50%) scale(1.1) rotate(10deg);
+  }
 }
 
 .statusDisplay.won .message {
   color: white;
   font-weight: 600;
+  position: relative;
+  z-index: 1;
 }
 
 .statusDisplay.lost {
-  background: linear-gradient(135deg, #f44336 0%, #ef5350 100%);
+  /* Softer red/pink gradient */
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-400) 0%,
+    var(--color-primary-600) 100%
+  );
   color: white;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--elevation-3);
 }
 
 .statusDisplay.lost .message {
@@ -39,29 +77,47 @@
 }
 
 .statusDisplay.draw {
-  background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%);
+  /* Warm orange/amber gradient */
+  background: linear-gradient(
+    135deg,
+    #ff9800 0%,
+    #ffa726 50%,
+    #ffb74d 100%
+  );
   color: white;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--elevation-3);
 }
 
 .statusDisplay.draw .message {
   color: white;
 }
 
-/* Animation */
-@keyframes statusPulse {
-  0%, 100% {
-    transform: scale(1);
+/* Animation - Material Design 3 celebrate motion */
+@keyframes celebrate {
+  0% {
+    transform: scale(0.95);
+  }
+  25% {
+    transform: scale(1.05) rotate(1deg);
   }
   50% {
-    transform: scale(1.02);
+    transform: scale(1) rotate(-1deg);
+  }
+  75% {
+    transform: scale(1.03) rotate(0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
   }
 }
 
-.statusDisplay.won,
+.statusDisplay.won {
+  animation: celebrate 0.8s var(--easing-emphasized);
+}
+
 .statusDisplay.lost,
 .statusDisplay.draw {
-  animation: statusPulse 0.5s ease;
+  animation: celebrate 0.6s var(--easing-standard);
 }
 
 /* Mobile optimization */

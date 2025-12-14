@@ -1,26 +1,75 @@
-/* Cell Component Styles */
+/* Cell Component Styles - Enhanced with Material Design 3 */
 
 .cell {
   aspect-ratio: 1;
   min-height: 80px;
-  background: var(--color-surface);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-md);
+  
+  /* Gradient background (60-30-10 rule - 60% neutral) */
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    var(--color-primary-50) 100%
+  );
+  
+  /* Gradient border effect */
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  
+  /* Material Design 3 shape */
+  border-radius: var(--shape-large);
+  
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
   font-weight: 600;
-  transition: all var(--transition-normal);
-  box-shadow: var(--shadow-sm);
+  
+  /* Material Design 3 easing */
+  transition: all var(--duration-medium-2) var(--easing-emphasized);
+  
+  /* Material Design 3 elevation-1 */
+  box-shadow: var(--elevation-1);
+}
+
+/* Animated gradient border on hover */
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--shape-large);
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-300),
+    var(--color-secondary-300),
+    var(--color-tertiary-300)
+  );
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--duration-medium-2) var(--easing-standard);
+  z-index: -1;
+}
+
+.cell:not(:disabled):hover::before {
+  opacity: 1;
 }
 
 .cell:not(:disabled):hover {
-  background: var(--color-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-primary);
+  /* Lift effect with Material Design 3 elevation */
+  transform: translateY(-4px);
+  box-shadow: var(--elevation-2);
+}
+
+/* Active state - press down effect */
+.cell:not(:disabled):active {
+  transform: translateY(0) scale(0.95);
+  transition: transform var(--duration-short-2) var(--easing-emphasized);
 }
 
 .cell:disabled {
@@ -45,32 +94,57 @@
   display: block;
 }
 
-/* Animation for marks appearing */
+/* Enhanced animation for marks - Material Design 3 motion */
 @keyframes markAppear {
   0% {
-    transform: scale(0);
+    transform: scale(0.7) rotate(-10deg);
     opacity: 0;
   }
-  50% {
-    transform: scale(1.2);
+  60% {
+    transform: scale(1.15) rotate(5deg);
+  }
+  80% {
+    transform: scale(0.95) rotate(-2deg);
   }
   100% {
-    transform: scale(1);
+    transform: scale(1) rotate(0deg);
     opacity: 1;
   }
 }
 
-/* Mobile optimization */
+/* Add celebration when filled */
+.cell.filled {
+  animation: cellFilled var(--duration-medium-3) var(--easing-emphasized);
+}
+
+@keyframes cellFilled {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Mobile optimization - Enhanced touch targets */
 @media (max-width: 768px) {
   .cell {
-    min-height: 70px;
-    font-size: 2rem;
+    min-height: 90px; /* Increased for better touch */
+    font-size: 2.25rem;
   }
 }
 
 @media (max-width: 480px) {
   .cell {
-    min-height: 60px;
-    font-size: 1.75rem;
+    min-height: 85px; /* Minimum 44px touch target */
+    font-size: 2rem;
   }
+}
+
+/* Prevent double-tap zoom on mobile */
+.cell {
+  touch-action: manipulation;
 }

@@ -1,16 +1,89 @@
-/* PromoCodeDisplay Component Styles */
+/* PromoCodeDisplay Component Styles - Enhanced with decorative elements */
 
 .promoCodeDisplay {
   margin: var(--spacing-lg) 0;
-  animation: slideIn 0.5s ease;
+  animation: slideIn var(--duration-long-2) var(--easing-emphasized);
+  position: relative;
+}
+
+/* Decorative floating elements */
+.promoCodeDisplay::before,
+.promoCodeDisplay::after {
+  content: '🎊';
+  position: absolute;
+  font-size: 2rem;
+  opacity: 0.4;
+  z-index: 0;
+}
+
+.promoCodeDisplay::before {
+  top: -15px;
+  left: 15px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.promoCodeDisplay::after {
+  top: -15px;
+  right: 15px;
+  animation: float 3s ease-in-out infinite 1.5s;
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.4;
+  }
+  50% { 
+    transform: translateY(-15px) rotate(10deg);
+    opacity: 0.6;
+  }
 }
 
 .content {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  /* Softer three-color gradient (Context7: 60-30-10 adapted for card) */
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-400) 0%,
+    var(--color-secondary-400) 50%,
+    var(--color-tertiary-400) 100%
+  );
+  
   padding: var(--spacing-lg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  border-radius: var(--shape-extra-large);
+  box-shadow: var(--elevation-5);
   text-align: center;
+  
+  /* Glassmorphism effect */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  /* Shine effect */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer overlay animation */
+.content::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 70%
+  );
+  animation: shimmer 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% { transform: translate(-100%, -100%) rotate(45deg); }
+  100% { transform: translate(100%, 100%) rotate(45deg); }
 }
 
 .title {
@@ -35,7 +108,29 @@
   letter-spacing: 0.5rem;
   display: block;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  text-shadow: 
+    0 2px 4px rgba(0,0,0,0.3),
+    0 4px 8px rgba(0,0,0,0.2);
+  
+  /* Add subtle glow */
+  position: relative;
+  z-index: 1;
+}
+
+/* Pulsing glow effect */
+.code::before {
+  content: attr(data-code);
+  position: absolute;
+  inset: 0;
+  color: rgba(255, 255, 255, 0.4);
+  filter: blur(8px);
+  z-index: -1;
+  animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 
 .copyButton {
@@ -59,11 +154,14 @@
   transform: translateY(0);
 }
 
-/* Animations */
+/* Animations - Material Design 3 motion */
 @keyframes slideIn {
   0% {
     opacity: 0;
-    transform: translateY(-20px) scale(0.9);
+    transform: translateY(-30px) scale(0.85);
+  }
+  60% {
+    transform: translateY(5px) scale(1.02);
   }
   100% {
     opacity: 1;
