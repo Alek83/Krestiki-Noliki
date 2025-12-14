@@ -6,8 +6,7 @@
 import { useGameState } from './hooks/useGameState.js';
 import GameBoard from './components/GameBoard/GameBoard.jsx';
 import StatusDisplay from './components/StatusDisplay/StatusDisplay.jsx';
-import PromoCodeDisplay from './components/PromoCodeDisplay/PromoCodeDisplay.jsx';
-import ReplayButton from './components/ReplayButton/ReplayButton.jsx';
+import GameResultModal from './components/GameResultModal/GameResultModal.jsx';
 import TelegramTest from './components/TelegramTest/TelegramTest.jsx';
 import './styles/theme.css';
 
@@ -42,11 +41,11 @@ function App() {
         isComputerThinking={isComputerThinking}
       />
       
-      <PromoCodeDisplay promoCode={promoCode} />
-      
-      <ReplayButton 
-        onClick={resetGame}
+      {/* Unified modal for game results */}
+      <GameResultModal 
         gameStatus={gameStatus}
+        promoCode={promoCode}
+        onReplay={resetGame}
       />
       
       {/* Development only - remove before production */}

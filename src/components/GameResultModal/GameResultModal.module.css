@@ -1,0 +1,274 @@
+/**
+ * GameResultModal Styles
+ * Elegant modal design for female audience 25-40
+ * Features: gradients, smooth animations, glassmorphism
+ */
+
+/* Overlay (backdrop) */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  opacity: 0;
+  transition: opacity var(--duration-medium-2) var(--easing-standard);
+  pointer-events: none;
+}
+
+.overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Modal container */
+.modal {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  max-width: 420px;
+  width: 90%;
+  box-shadow: var(--shadow-xl);
+  transform: scale(0.9) translateY(20px);
+  transition: transform var(--duration-medium-4) var(--easing-emphasized);
+  position: relative;
+  overflow: hidden;
+}
+
+.overlay.visible .modal {
+  transform: scale(1) translateY(0);
+}
+
+/* Gradient overlays for different states */
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  z-index: 0;
+  opacity: 0.12;
+}
+
+.modal.gradient-success::before {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-400) 0%,
+    var(--color-secondary-400) 100%
+  );
+}
+
+.modal.gradient-neutral::before {
+  background: linear-gradient(
+    135deg,
+    var(--color-secondary-300) 0%,
+    var(--color-tertiary-300) 100%
+  );
+}
+
+.modal.gradient-draw::before {
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-400) 0%,
+    var(--color-tertiary-400) 100%
+  );
+}
+
+/* Header section */
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+  z-index: 1;
+}
+
+.emoji {
+  font-size: 4rem;
+  margin-bottom: var(--spacing-sm);
+  animation: bounceIn var(--duration-long-2) var(--easing-emphasized);
+}
+
+@keyframes bounceIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 var(--spacing-xs);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-600) 0%,
+    var(--color-secondary-600) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  color: var(--color-text-light);
+  margin: 0;
+}
+
+/* Promo code section */
+.promoSection {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-50) 0%,
+    var(--color-secondary-50) 100%
+  );
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+  z-index: 1;
+}
+
+.promoLabel {
+  font-size: 0.875rem;
+  color: var(--color-text-light);
+  margin: 0 0 var(--spacing-sm);
+  text-align: center;
+  font-weight: 500;
+}
+
+.promoCodeBox {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.promoCode {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.25rem;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-500) 0%,
+    var(--color-secondary-500) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.copyButton {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-500) 0%,
+    var(--color-secondary-500) 100%
+  );
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-short-3) var(--easing-standard);
+  box-shadow: var(--shadow-sm);
+}
+
+.copyButton:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.copyButton:active {
+  transform: translateY(0);
+}
+
+/* Replay button */
+.replayButton {
+  width: 100%;
+  padding: var(--spacing-md);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: 
+    linear-gradient(white, white) padding-box,
+    linear-gradient(
+      135deg,
+      var(--color-primary-500) 0%,
+      var(--color-secondary-500) 100%
+    ) border-box;
+  color: var(--color-primary-600);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-short-3) var(--easing-standard);
+  position: relative;
+  z-index: 1;
+}
+
+.replayButton:hover {
+  background: 
+    linear-gradient(
+      135deg,
+      var(--color-primary-500) 0%,
+      var(--color-secondary-500) 100%
+    );
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.replayButton:active {
+  transform: translateY(0);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  .modal {
+    padding: var(--spacing-lg);
+  }
+  
+  .emoji {
+    font-size: 3rem;
+  }
+  
+  .title {
+    font-size: 1.75rem;
+  }
+  
+  .promoCode {
+    font-size: 2rem;
+    letter-spacing: 0.15rem;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal,
+  .emoji,
+  .copyButton,
+  .replayButton {
+    animation: none;
+    transition: none;
+  }
+}

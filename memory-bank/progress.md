@@ -58,6 +58,7 @@
 - [x] Create custom hook (useGameState)
 - [x] Integrate Telegram bot (enhanced version)
 - [x] Create comprehensive README
+- [x] Create unified GameResultModal component ✅
 - [ ] Manual testing
 - [ ] Configure Telegram bot
 - [ ] Test end-to-end functionality
@@ -67,7 +68,7 @@
 
 ## Current Status Summary
 
-**Overall Progress:** 100% (Implementation + UI/UX + AI tuning + Visual polish complete) 🎉
+**Overall Progress:** 100% (Implementation + UI/UX + AI tuning + Visual polish + Modal window complete) 🎉
 
 ### Phase Breakdown
 - [x] **Initialization** (100%) - Complete
@@ -76,6 +77,7 @@
 - [x] **Implementation** (100%) - Complete ✅
 - [x] **UI/UX Enhancement** (100%) - Material Design 3 applied ✅
 - [x] **AI Difficulty Tuning** (100%) - Easy mode activated ✅
+- [x] **Modal Window Integration** (100%) - Unified game result display ✅
 - [ ] **Manual Testing** (0%) - Ready for user testing
 - [ ] **Telegram Configuration** (0%) - Needs bot setup
 - [ ] **Deployment** (0%) - Ready to deploy
@@ -131,3 +133,61 @@
 - User communication in Russian
 - Specific target audience requires thoughtful design approach
 - Telegram integration is critical feature
+
+---
+
+### December 14, 2025 - UI/UX Improvement: Unified Modal Window
+
+**Phase:** Implementation - UI Enhancement ✅
+**Status:** Complete
+**Duration:** 1 hour
+
+#### Changes Made
+- ✅ Created `GameResultModal` component
+  - Unified display for win/loss/draw states
+  - Integrated promo code display
+  - Built-in replay button
+  - Smooth animations and transitions
+- ✅ Removed redundant components display:
+  - `PromoCodeDisplay` now only shown in modal
+  - `ReplayButton` integrated into modal
+  - `StatusDisplay` only shows during active gameplay
+- ✅ Enhanced visual design:
+  - Gradient backgrounds for different states
+  - Glassmorphism effects
+  - Smooth entrance/exit animations
+  - Mobile-responsive design
+
+#### Technical Implementation
+- **Component Structure:**
+  - `GameResultModal.jsx` - Main modal component
+  - `GameResultModal.module.css` - Scoped styles with gradients
+  - Backdrop with blur effect
+  - State-specific color schemes
+
+- **Design Features:**
+  - Rose → Purple gradient for win state
+  - Purple → Lavender for loss state
+  - Cyan → Lavender for draw state
+  - Large emoji indicators (🎉, 💻, 🤝)
+  - Prominent promo code display with copy button
+  - Smooth animations using Material Design 3 easing
+
+#### User Experience Improvements
+- ✅ Single focal point after game ends
+- ✅ Clear visual hierarchy
+- ✅ Easy-to-read promo code (2.5rem, tabular nums)
+- ✅ One-click copy functionality
+- ✅ Accessible (reduced motion support)
+- ✅ Mobile-first responsive design
+
+#### Files Created
+- `src/components/GameResultModal/GameResultModal.jsx`
+- `src/components/GameResultModal/GameResultModal.module.css`
+
+#### Files Modified
+- `src/App.jsx` - Replaced separate components with modal
+- `src/components/StatusDisplay/StatusDisplay.jsx` - Only shows during gameplay
+
+#### Result
+All game result banners now display in a single, elegant modal window with cohesive design language matching the target audience (women 25-40 years old).
