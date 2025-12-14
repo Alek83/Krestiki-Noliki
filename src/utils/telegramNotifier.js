@@ -9,17 +9,19 @@
  * @returns {Promise<{success: boolean, data?: any, error?: string}>}
  */
 export async function sendTelegramMessage(message) {
-  const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-  const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+  // Используем префикс KRESTIK_ для этого проекта
+  // Это позволяет избежать конфликтов с другими ботами на сервере
+  const BOT_TOKEN = import.meta.env.KRESTIK_TELEGRAM_BOT_TOKEN;
+  const CHAT_ID = import.meta.env.KRESTIK_TELEGRAM_CHAT_ID;
   
   // Валидация конфигурации
   if (!BOT_TOKEN || !CHAT_ID) {
     console.error('❌ Telegram configuration missing');
-    console.error('VITE_TELEGRAM_BOT_TOKEN:', BOT_TOKEN ? 'configured' : 'missing');
-    console.error('VITE_TELEGRAM_CHAT_ID:', CHAT_ID ? 'configured' : 'missing');
+    console.error('KRESTIK_TELEGRAM_BOT_TOKEN:', BOT_TOKEN ? 'configured' : 'missing');
+    console.error('KRESTIK_TELEGRAM_CHAT_ID:', CHAT_ID ? 'configured' : 'missing');
     return { 
       success: false, 
-      error: 'VITE_TELEGRAM_BOT_TOKEN or VITE_TELEGRAM_CHAT_ID not configured' 
+      error: 'KRESTIK_TELEGRAM_BOT_TOKEN or KRESTIK_TELEGRAM_CHAT_ID not configured' 
     };
   }
   

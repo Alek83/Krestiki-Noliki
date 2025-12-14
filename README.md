@@ -75,14 +75,31 @@ fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`)
 Создайте файл `.env` в корне проекта:
 
 ```env
-VITE_TELEGRAM_BOT_TOKEN=110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw
-VITE_TELEGRAM_CHAT_ID=-1001234567890
+# Используем префикс KRESTIK_ для этого проекта
+KRESTIK_TELEGRAM_BOT_TOKEN=110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw
+KRESTIK_TELEGRAM_CHAT_ID=-1001234567890
 ```
 
 ⚠️ **Важно:** 
+- **Этот проект использует префикс `KRESTIK_`** (не `VITE_`) для избежания конфликтов с другими ботами
 - Для групп/каналов Chat ID обычно **отрицательный**
 - Не коммитьте `.env` в Git (уже в .gitignore)
 - Используйте `.env.example` как шаблон
+
+📝 **Зачем KRESTIK_ префикс?**
+
+Если на вашем сервере уже работает другой проект с Telegram ботом, использующим стандартные переменные `VITE_TELEGRAM_BOT_TOKEN` и `VITE_TELEGRAM_CHAT_ID`, этот проект не будет конфликтовать благодаря кастомному префиксу `KRESTIK_`.
+
+Оба бота могут работать одновременно:
+```env
+# Старый проект (если есть)
+VITE_TELEGRAM_BOT_TOKEN=старый_токен
+VITE_TELEGRAM_CHAT_ID=старый_chat_id
+
+# Крестики-Нолики (этот проект)
+KRESTIK_TELEGRAM_BOT_TOKEN=новый_токен
+KRESTIK_TELEGRAM_CHAT_ID=новый_chat_id
+```
 
 ### 6. Run Development Server
 
@@ -217,8 +234,8 @@ src/
 
 4. **Add Environment Variables:**
    - Go to Vercel Dashboard → Settings → Environment Variables
-   - Add `VITE_TELEGRAM_BOT_TOKEN`
-   - Add `VITE_TELEGRAM_CHAT_ID`
+   - Add `KRESTIK_TELEGRAM_BOT_TOKEN` (не VITE_!)
+   - Add `KRESTIK_TELEGRAM_CHAT_ID` (не VITE_!)
 
 5. **Redeploy:**
    ```bash
@@ -233,8 +250,8 @@ src/
    - Build command: `npm run build`
    - Publish directory: `dist`
 4. **Environment Variables:**
-   - Add `VITE_TELEGRAM_BOT_TOKEN` in Site Settings
-   - Add `VITE_TELEGRAM_CHAT_ID`
+   - Add `KRESTIK_TELEGRAM_BOT_TOKEN` in Site Settings (не VITE_!)
+   - Add `KRESTIK_TELEGRAM_CHAT_ID` (не VITE_!)
 5. Deploy
 
 ---
@@ -293,13 +310,20 @@ src/
 
 ### Environment Variables не загружаются
 
-**Проблема:** `import.meta.env.VITE_*` возвращает `undefined`
+**Проблема:** `import.meta.env.KRESTIK_*` возвращает `undefined`
 
 **Решения:**
-1. Убедитесь, что переменные начинаются с `VITE_`
+1. **Убедитесь, что используете правильный префикс:** `KRESTIK_` (не `VITE_`)
+   ```env
+   # ✅ Правильно
+   KRESTIK_TELEGRAM_BOT_TOKEN=ваш_токен
+   
+   # ❌ Неправильно для этого проекта
+   VITE_TELEGRAM_BOT_TOKEN=ваш_токен
+   ```
 2. Перезапустите dev server (изменения `.env` требуют перезапуска)
 3. Проверьте, что `.env` в корне проекта (не в `src/`)
-4. В production проверьте настройки Vercel/Netlify
+4. В production проверьте настройки Vercel/Netlify (используйте `KRESTIK_` префикс!)
 
 ---
 
@@ -328,21 +352,43 @@ src/
 
 ### Environment Variables
 
+**⚠️ Этот проект использует кастомный префикс `KRESTIK_`** для избежания конфликтов:
+
 ```javascript
-// ✅ Правильно - с префиксом VITE_
-console.log(import.meta.env.VITE_TELEGRAM_BOT_TOKEN);
+// ✅ Правильно для этого проекта - префикс KRESTIK_
+console.log(import.meta.env.KRESTIK_TELEGRAM_BOT_TOKEN);
+
+// ❌ Неправильно - старый префикс VITE_
+console.log(import.meta.env.VITE_TELEGRAM_BOT_TOKEN); // undefined
 
 // ❌ Неправильно - без префикса
 console.log(import.meta.env.TELEGRAM_BOT_TOKEN); // undefined
 ```
+
+**Почему KRESTIK_?**
+
+Vite настроен на поддержку двух префиксов (`vite.config.js`):
+```javascript
+envPrefix: ['VITE_', 'KRESTIK_']  // Оба префикса работают
+```
+
+Это позволяет:
+- ✅ Использовать `KRESTIK_*` для этого проекта
+- ✅ Сохранить `VITE_*` для других проектов на том же сервере
+- ✅ Избежать конфликтов переменных окружения
 
 ### TypeScript IntelliSense
 
 Типы для env переменных определены в `src/vite-env.d.ts`:
 ```typescript
 interface ImportMetaEnv {
-  readonly VITE_TELEGRAM_BOT_TOKEN: string
-  readonly VITE_TELEGRAM_CHAT_ID: string
+  // Старые переменные (для совместимости)
+  readonly VITE_TELEGRAM_BOT_TOKEN?: string
+  readonly VITE_TELEGRAM_CHAT_ID?: string
+  
+  // Новые переменные для "Крестики-Нолики"
+  readonly KRESTIK_TELEGRAM_BOT_TOKEN: string
+  readonly KRESTIK_TELEGRAM_CHAT_ID: string
 }
 ```
 

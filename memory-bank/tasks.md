@@ -1,10 +1,39 @@
 # Active Tasks
 
-## Current Task: Initialize Tic-Tac-Toe Game Project
+## Current Task: Configure Multiple Telegram Bots (Dev + Production)
+
+**Task ID:** TASK-002
+**Complexity Level:** Level 1 (Quick Configuration)
+**Status:** ✅ COMPLETED
+**Started:** December 14, 2025
+**Completed:** December 14, 2025
+**Previous Task:** TASK-001 (Completed - Game Implementation)
+**Solution Implemented:** Кастомные префиксы переменных (`KRESTIK_`)
+
+### Implementation Checklist
+
+- [x] Update `vite.config.js` with custom prefix `KRESTIK_`
+- [x] Update `.env.example` with new variables
+- [x] Update `src/utils/telegramNotifier.js` to use `KRESTIK_*`
+- [x] Update `src/vite-env.d.ts` with TypeScript types
+- [x] Update `README.md` with new instructions
+- [ ] Test configuration (requires user to create .env file)
+
+### Files Modified
+
+1. **vite.config.js** - Added `KRESTIK_` to envPrefix array
+2. **src/utils/telegramNotifier.js** - Changed from `VITE_*` to `KRESTIK_*`
+3. **src/vite-env.d.ts** - Added TypeScript types for both prefixes
+4. **.env.example** - Updated with `KRESTIK_*` variables and documentation
+5. **README.md** - Updated 5 sections with new configuration
+
+---
+
+## Previous Task: Initialize Tic-Tac-Toe Game Project
 
 **Task ID:** TASK-001
 **Complexity Level:** Level 3 (Intermediate Feature)
-**Status:** Planning
+**Status:** ✅ Completed
 **Started:** December 14, 2025
 
 ### Task Description

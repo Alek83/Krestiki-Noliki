@@ -204,3 +204,4 @@ max-width: 600px;
 **Visible:** ✅ Immediately on http://localhost:3000/  
 
 **Check the full-width gradient line now!** 🌈✨
+

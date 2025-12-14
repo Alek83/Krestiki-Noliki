@@ -5,8 +5,10 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   
-  // Environment variable prefix (по умолчанию VITE_)
-  envPrefix: 'VITE_',
+  // Environment variable prefix - поддержка двух префиксов
+  // VITE_ - для старых проектов/общих переменных
+  // KRESTIK_ - для этого проекта (крестики-нолики)
+  envPrefix: ['VITE_', 'KRESTIK_'],
   
   // Build optimization
   build: {
