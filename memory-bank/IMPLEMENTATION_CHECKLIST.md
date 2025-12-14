@@ -6,13 +6,24 @@
 
 ---
 
-## 🚀 SESSION 1: Foundation (1-2 hours)
+## 🚀 SESSION 1: Foundation (1-2 hours) 🆕 UPDATED
 
 ### Project Setup
 - [ ] Run `npm create vite@latest . -- --template react`
 - [ ] Run `npm install`
 - [ ] Verify dev server works (`npm run dev`)
 - [ ] Update `.gitignore` to include `.env`
+
+### 🆕 Vite Configuration (Context7 рекомендация)
+- [ ] Create/update `vite.config.js` with optimizations
+  - [ ] Configure build target and minification
+  - [ ] Set up manual chunks for vendor code
+  - [ ] Configure dev server (port 3000, auto-open)
+  - [ ] Set up preview server
+- [ ] Create `src/vite-env.d.ts` for TypeScript env types
+  - [ ] Define `ImportMetaEnv` interface
+  - [ ] Add VITE_TELEGRAM_BOT_TOKEN type
+  - [ ] Add VITE_TELEGRAM_CHAT_ID type
 
 ### File Structure Creation
 - [ ] Create `src/components/` directory
@@ -21,6 +32,7 @@
 - [ ] Create `src/components/PromoCodeDisplay/` directory
 - [ ] Create `src/components/ReplayButton/` directory
 - [ ] Create `src/utils/` directory
+- [ ] Create `src/hooks/` directory 🆕 (для useGameState)
 - [ ] Create `src/styles/` directory
 
 ### Configuration Files
@@ -41,7 +53,7 @@
 
 ---
 
-## 🎮 SESSION 2: Game Logic (2-3 hours)
+## 🎮 SESSION 2: Game Logic (2-3 hours) 🆕 UPDATED
 
 ### Game Logic Utilities (`src/utils/gameLogic.js`)
 - [ ] Create file `src/utils/gameLogic.js`
@@ -50,6 +62,15 @@
 - [ ] Implement `checkDraw(board)` function
 - [ ] Implement `getAvailableMoves(board)` function
 - [ ] Test functions in console/browser
+
+### 🆕 Optional: Custom Hook (`src/hooks/useGameState.js`)
+- [ ] Create file `src/hooks/useGameState.js`
+- [ ] Import necessary dependencies (useState, useCallback)
+- [ ] Implement game state management
+- [ ] Implement `handlePlayerMove` with useCallback
+- [ ] Implement `resetGame` with useCallback
+- [ ] Export hook for use in App.jsx
+- [ ] **Note:** Это опционально, но рекомендуется для чистого кода
 
 ### Computer AI (`src/utils/computerAI.js`)
 - [ ] Create file `src/utils/computerAI.js`
@@ -106,10 +127,12 @@
   - [ ] Responsive sizing
   - [ ] Padding and shadows
 
-### Cell Component
+### Cell Component 🆕 UPDATED
 - [ ] Create `src/components/GameBoard/Cell.jsx`
 - [ ] Create `src/components/GameBoard/Cell.module.css`
-- [ ] Implement Cell component:
+- [ ] 🆕 Import `memo` from React
+- [ ] Implement Cell component with React.memo:
+  - [ ] Wrap component with `memo()`
   - [ ] Accept `value`, `onClick`, `disabled` props
   - [ ] Render X, O, or empty
   - [ ] Handle click events
@@ -118,6 +141,7 @@
   - [ ] Hover effects (if not disabled)
   - [ ] X and O styling (custom marks, not text)
   - [ ] Transition animations
+- [ ] **Performance note:** React.memo prevents re-renders when props don't change
 
 ### StatusDisplay Component
 - [ ] Create `src/components/StatusDisplay/StatusDisplay.jsx`
@@ -157,11 +181,15 @@
   - [ ] Hover and active states
   - [ ] Smooth transitions
 
-### Wire Components in App.jsx
+### Wire Components in App.jsx 🆕 UPDATED
 - [ ] Import all components
+- [ ] 🆕 Import `useCallback` from React
+- [ ] 🆕 Wrap `handleCellClick` with useCallback
+- [ ] 🆕 Add correct dependencies to useCallback
 - [ ] Render components in correct layout
-- [ ] Pass props correctly
+- [ ] Pass props correctly (stable references from useCallback)
 - [ ] Test component interactions
+- [ ] **Performance note:** useCallback + React.memo = no unnecessary re-renders
 
 **Session 3 Complete:** ✅ / ❌
 
@@ -177,15 +205,20 @@
   - [ ] Return as string
 - [ ] Test generation (console log multiple codes)
 
-### Telegram Notifier
+### Telegram Notifier 🆕 IMPROVED
 - [ ] Create `src/utils/telegramNotifier.js`
-- [ ] Implement `sendTelegramMessage(message)` function:
+- [ ] Implement improved `sendTelegramMessage(message)` function:
   - [ ] Get bot token from `import.meta.env.VITE_TELEGRAM_BOT_TOKEN`
   - [ ] Get chat ID from `import.meta.env.VITE_TELEGRAM_CHAT_ID`
+  - [ ] 🆕 Validate configuration (check token and chat_id exist)
   - [ ] Construct Telegram API URL
-  - [ ] Use `fetch()` to POST message
-  - [ ] Handle errors gracefully (console.error, don't throw)
-- [ ] Test with dummy message (check Telegram)
+  - [ ] 🆕 Add proper headers (Content-Type, Accept)
+  - [ ] Use `fetch()` to POST message with parse_mode support
+  - [ ] 🆕 Parse response JSON
+  - [ ] 🆕 Return result object `{ success, data/error }`
+  - [ ] 🆕 Add detailed logging (console.log/error with emojis)
+  - [ ] Handle all error types (network, API, validation)
+- [ ] Test with dummy message (check Telegram and console output)
 
 ### Telegram Bot Setup (Manual)
 - [ ] Open Telegram, find @BotFather
@@ -249,14 +282,21 @@
 - [ ] Add comments to complex logic
 - [ ] Format code consistently
 
-### Documentation
-- [ ] Update README.md with:
+### Documentation 🆕 ENHANCED
+- [ ] Update README.md with enhanced version:
+  - [ ] Quick start guide
   - [ ] Complete setup instructions
-  - [ ] Telegram bot setup guide
+  - [ ] 🆕 Detailed Telegram bot setup guide (3 methods for Chat ID)
   - [ ] Environment variables explanation
-  - [ ] Deployment instructions
-  - [ ] Troubleshooting section
+  - [ ] 🆕 Tech stack section
+  - [ ] 🆕 Project structure overview
+  - [ ] 🆕 Features list
+  - [ ] Deployment instructions (Vercel + Netlify)
+  - [ ] 🆕 Troubleshooting section (common issues)
+  - [ ] 🆕 Development notes
+  - [ ] 🆕 Links to documentation
 - [ ] Verify `.env.example` is accurate
+- [ ] 🆕 Add JSDoc comments to utility functions
 - [ ] Add code comments where needed
 
 ### Build for Production

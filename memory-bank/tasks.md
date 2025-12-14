@@ -98,7 +98,7 @@ Create a complete Tic-Tac-Toe game with:
 
 ### Phase 1: Project Setup & Structure 🔧
 
-**Duration:** 30 minutes
+**Duration:** 30-45 minutes (обновлено с учётом Context7 рекомендаций)
 
 #### 1.1 Initialize React + Vite Project
 ```bash
@@ -108,10 +108,83 @@ npm install
 
 **Files Created:**
 - `package.json` - Dependencies configuration
-- `vite.config.js` - Build configuration
+- `vite.config.js` - Build configuration (будет настроен далее)
 - `index.html` - HTML entry point
 - `src/main.jsx` - React entry point
 - `src/App.jsx` - Root component
+
+#### 1.1.1 🆕 Configure Vite (Context7 рекомендация)
+
+Создать/обновить `vite.config.js`:
+
+```javascript
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  
+  // Environment variable prefix (по умолчанию VITE_)
+  envPrefix: 'VITE_',
+  
+  // Build optimization
+  build: {
+    target: 'esnext',
+    minify: 'esbuild',
+    sourcemap: false, // true для отладки продакшена
+    
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom']
+        }
+      }
+    }
+  },
+  
+  // Dev server configuration
+  server: {
+    port: 3000,
+    open: true, // автоматически открывать браузер
+    strictPort: true
+  },
+  
+  // Preview server (для тестирования build)
+  preview: {
+    port: 3000,
+    open: true
+  }
+});
+```
+
+**Преимущества:**
+- Оптимизированная сборка
+- Разделение vendor кода
+- Удобная конфигурация dev server
+
+#### 1.1.2 🆕 TypeScript типы для Environment Variables
+
+Создать `src/vite-env.d.ts`:
+
+```typescript
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_TELEGRAM_BOT_TOKEN: string
+  readonly VITE_TELEGRAM_CHAT_ID: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+```
+
+**Преимущества:**
+- IntelliSense при использовании `import.meta.env.VITE_*`
+- Автокомплит в редакторе
+- Предотвращение опечаток
+
+**Примечание:** Работает даже в JavaScript проектах!
 
 #### 1.2 Project Structure
 ```
@@ -131,19 +204,23 @@ src/
 │   └── ReplayButton/
 │       ├── ReplayButton.jsx
 │       └── ReplayButton.module.css
+├── hooks/                      # 🆕 Custom React hooks
+│   └── useGameState.js        # 🆕 Game state management hook (optional)
 ├── utils/
 │   ├── gameLogic.js          # Win detection, game rules
 │   ├── computerAI.js          # AI move generation
 │   ├── promoCodeGenerator.js  # Random code generation
-│   └── telegramNotifier.js    # Telegram API integration
+│   └── telegramNotifier.js    # Telegram API integration (улучшенный)
 ├── styles/
 │   ├── global.css             # Global styles, CSS variables
 │   └── theme.css              # Color scheme for target audience
 ├── App.jsx                    # Main app component
-└── main.jsx                   # Entry point
+├── main.jsx                   # Entry point
+└── vite-env.d.ts             # 🆕 TypeScript типы для env переменных
 ```
 
 #### 1.3 Configuration Files
+- `vite.config.js` - 🆕 Vite configuration with optimizations
 - `.env` - Environment variables (VITE_TELEGRAM_BOT_TOKEN, VITE_TELEGRAM_CHAT_ID)
 - `.env.example` - Template for environment variables
 - `.gitignore` - Add .env, node_modules, dist
@@ -156,12 +233,122 @@ src/
 **Duration:** 1-2 hours
 
 #### 2.1 Game State Management (`src/App.jsx`)
+
+**Базовый подход (для начала):**
 ```javascript
+import { useState } from 'react';
+
 const [board, setBoard] = useState(Array(9).fill(null))
 const [currentPlayer, setCurrentPlayer] = useState('X')  // X = Player, O = Computer
 const [gameStatus, setGameStatus] = useState('playing')  // playing, won, lost, draw
 const [promoCode, setPromoCode] = useState(null)
 ```
+
+**🆕 Альтернатива: Custom Hook (Context7 рекомендация)**
+
+Создать `src/hooks/useGameState.js` для инкапсуляции логики:
+
+```javascript
+import { useState, useCallback } from 'react';
+import { checkWinner, checkDraw } from '../utils/gameLogic';
+import { getComputerMove } from '../utils/computerAI';
+import { generatePromoCode } from '../utils/promoCodeGenerator';
+import { sendTelegramMessage } from '../utils/telegramNotifier';
+
+export function useGameState() {
+  const [board, setBoard] = useState(Array(9).fill(null));
+  const [currentPlayer, setCurrentPlayer] = useState('X');
+  const [gameStatus, setGameStatus] = useState('playing');
+  const [promoCode, setPromoCode] = useState(null);
+  
+  const handlePlayerMove = useCallback((index) => {
+    if (gameStatus !== 'playing') return;
+    if (board[index] !== null) return;
+    if (currentPlayer !== 'X') return;
+    
+    const newBoard = [...board];
+    newBoard[index] = 'X';
+    setBoard(newBoard);
+    
+    // Check player win
+    if (checkWinner(newBoard, 'X')) {
+      const code = generatePromoCode();
+      setPromoCode(code);
+      setGameStatus('won');
+      sendTelegramMessage(`Победа! Промокод выдан: ${code}`);
+      return;
+    }
+    
+    // Check draw
+    if (checkDraw(newBoard)) {
+      setGameStatus('draw');
+      return;
+    }
+    
+    // Computer's turn
+    setCurrentPlayer('O');
+    setTimeout(() => {
+      const computerIndex = getComputerMove(newBoard);
+      const boardAfterComputer = [...newBoard];
+      boardAfterComputer[computerIndex] = 'O';
+      setBoard(boardAfterComputer);
+      
+      if (checkWinner(boardAfterComputer, 'O')) {
+        setGameStatus('lost');
+        sendTelegramMessage('Проигрыш');
+        return;
+      }
+      
+      if (checkDraw(boardAfterComputer)) {
+        setGameStatus('draw');
+        return;
+      }
+      
+      setCurrentPlayer('X');
+    }, 500);
+  }, [board, currentPlayer, gameStatus]);
+  
+  const resetGame = useCallback(() => {
+    setBoard(Array(9).fill(null));
+    setCurrentPlayer('X');
+    setGameStatus('playing');
+    setPromoCode(null);
+  }, []);
+  
+  return {
+    board,
+    currentPlayer,
+    gameStatus,
+    promoCode,
+    handlePlayerMove,
+    resetGame
+  };
+}
+```
+
+**Использование в App.jsx:**
+```javascript
+import { useGameState } from './hooks/useGameState';
+
+function App() {
+  const { board, gameStatus, promoCode, handlePlayerMove, resetGame } = useGameState();
+  
+  return (
+    <div className="app">
+      <GameBoard board={board} onCellClick={handlePlayerMove} />
+      {/* ... остальные компоненты */}
+    </div>
+  );
+}
+```
+
+**Преимущества Custom Hook:**
+- ✅ Чище код в App.jsx
+- ✅ Инкапсуляция логики
+- ✅ Легче тестировать
+- ✅ Соответствует React best practices
+
+**Решение:** Можно использовать любой подход. Custom Hook - для более профессионального кода.
 
 #### 2.2 Game Logic Utilities (`src/utils/gameLogic.js`)
 **Functions to implement:**
@@ -237,6 +424,35 @@ function getComputerMove(board) {
 - Filled → Display mark with animation
 - Disabled → No interaction
 
+**🆕 Performance Optimization (Context7 рекомендация):**
+
+Использовать `React.memo` для предотвращения ненужных ре-рендеров:
+
+```javascript
+import { memo } from 'react';
+import styles from './Cell.module.css';
+
+const Cell = memo(function Cell({ value, onClick, disabled }) {
+  return (
+    <button 
+      className={styles.cell} 
+      onClick={onClick}
+      disabled={disabled || value !== null}
+    >
+      {value === 'X' && <span className={styles.playerMark}>✕</span>}
+      {value === 'O' && <span className={styles.computerMark}>◯</span>}
+    </button>
+  );
+});
+
+export default Cell;
+```
+
+**Почему это важно:**
+- Cell компоненты (9 штук) могут ре-рендериться при каждом изменении состояния
+- `React.memo` предотвращает ре-рендер, если пропсы не изменились
+- Заметное улучшение производительности на слабых устройствах
+
 #### 3.3 StatusDisplay Component
 **Features:**
 - Current turn indicator ("Ваш ход" / "Ход компьютера")
@@ -292,30 +508,85 @@ function getComputerMove(board) {
 8. Save chat ID → Add to `.env` as `VITE_TELEGRAM_CHAT_ID`
 
 #### 4.2 Notification Utility (`src/utils/telegramNotifier.js`)
+
+**🆕 Улучшенная версия (Context7 рекомендация):**
+
 ```javascript
+/**
+ * Отправляет сообщение в Telegram через Bot API
+ * @param {string} message - Текст сообщения
+ * @returns {Promise<{success: boolean, data?: any, error?: string}>}
+ */
 async function sendTelegramMessage(message) {
   const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
   const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+  
+  // Валидация конфигурации
+  if (!BOT_TOKEN || !CHAT_ID) {
+    console.error('❌ Telegram configuration missing');
+    return { 
+      success: false, 
+      error: 'VITE_TELEGRAM_BOT_TOKEN or VITE_TELEGRAM_CHAT_ID not configured' 
+    };
+  }
   
   const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
   
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
       body: JSON.stringify({
         chat_id: CHAT_ID,
-        text: message
+        text: message,
+        parse_mode: 'HTML' // опционально: поддержка форматирования
       })
     });
     
+    const data = await response.json();
+    
     if (!response.ok) {
-      console.error('Telegram notification failed');
+      console.error('❌ Telegram API error:', data);
+      return { 
+        success: false, 
+        error: data.description || 'Unknown API error' 
+      };
     }
+    
+    console.log('✅ Telegram message sent successfully');
+    return { success: true, data };
+    
   } catch (error) {
-    console.error('Telegram API error:', error);
-    // Don't block game flow
+    console.error('❌ Network error:', error);
+    return { 
+      success: false, 
+      error: error.message || 'Network request failed' 
+    };
   }
+}
+
+export { sendTelegramMessage };
+```
+
+**Улучшения:**
+1. ✅ Валидация переменных окружения
+2. ✅ Возврат объекта результата `{ success, data/error }`
+3. ✅ Детальное логирование для отладки
+4. ✅ Обработка всех типов ошибок (сеть, API)
+5. ✅ JSDoc документация
+6. ✅ Поддержка HTML форматирования (опционально)
+
+**Использование:**
+```javascript
+// В handlePlayerWin()
+const result = await sendTelegramMessage(`Победа! Промокод выдан: ${code}`);
+
+if (!result.success) {
+  // Опционально: показать пользователю уведомление об ошибке
+  console.warn('Не удалось отправить уведомление в Telegram');
 }
 ```
 
@@ -375,8 +646,13 @@ function initializeGame() {
 ```
 
 #### 6.2 Player Move Handler
+
+**🆕 С useCallback (Context7 рекомендация):**
+
 ```javascript
-function handleCellClick(index) {
+import { useCallback } from 'react';
+
+const handleCellClick = useCallback((index) => {
   // Validation
   if (gameStatus !== 'playing') return;
   if (board[index] !== null) return;
@@ -401,8 +677,19 @@ function handleCellClick(index) {
   // Computer's turn
   setCurrentPlayer('O');
   setTimeout(() => makeComputerMove(newBoard), 500);  // Brief delay
-}
+}, [board, gameStatus, currentPlayer]); // Dependencies
+
+// Передать в GameBoard
+<GameBoard board={board} onCellClick={handleCellClick} gameStatus={gameStatus} />
 ```
+
+**Почему useCallback важен:**
+- Без `useCallback`: функция создаётся заново при каждом рендере
+- С `useCallback`: стабильная ссылка → предотвращает ре-рендер Cell компонентов
+- Работает в паре с `React.memo` в Cell компоненте
+- Заметное улучшение производительности
+
+**Правило:** Используйте `useCallback` для функций, передаваемых в дочерние компоненты с `React.memo`
 
 #### 6.3 Computer Move Handler
 ```javascript
@@ -580,35 +867,161 @@ Each component has its own `.module.css` file:
 **Duration:** 1 hour
 
 #### 9.1 README.md
+
+**🆕 Расширенная версия (Context7 рекомендации включены):**
+
 ```markdown
 # Крестики-Нолики (Tic-Tac-Toe)
 
-## Setup
+Игра в крестики-нолики против компьютера с интеграцией Telegram для уведомлений и выдачи промокодов.
 
-1. Install dependencies:
+## 🚀 Quick Start
+
+1. **Install dependencies:**
+   ```bash
    npm install
+   ```
 
-2. Create Telegram Bot:
-   - Message @BotFather on Telegram
-   - Send /newbot
-   - Save token
+2. **Create Telegram Bot:**
+   - Откройте Telegram, найдите @BotFather
+   - Отправьте `/newbot`
+   - Следуйте инструкциям, выберите имя бота
+   - Сохраните токен бота (формат: `110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw`)
 
-3. Create .env file:
-   VITE_TELEGRAM_BOT_TOKEN=your_bot_token
-   VITE_TELEGRAM_CHAT_ID=your_chat_id
+3. **Create Telegram Group/Channel:**
+   - Создайте публичный канал или группу
+   - Добавьте бота как администратора
 
-4. Run locally:
+4. **Get Chat ID:**
+   
+   **Вариант 1 - через API:**
+   - Отправьте любое сообщение в канал/группу
+   - Откройте в браузере:
+     ```
+     https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
+     ```
+   - Найдите поле `"chat":{"id":...}` в JSON
+   - Скопируйте значение `id` (может быть отрицательным)
+   
+   **Вариант 2 - через @userinfobot:**
+   - Найдите в Telegram бот @userinfobot
+   - Перешлите сообщение из вашего канала/группы этому боту
+   - Бот покажет Chat ID
+
+5. **Configure Environment Variables:**
+   
+   Создайте файл `.env` в корне проекта:
+   ```env
+   VITE_TELEGRAM_BOT_TOKEN=ваш_токен_бота
+   VITE_TELEGRAM_CHAT_ID=ваш_chat_id
+   ```
+
+6. **Run locally:**
+   ```bash
    npm run dev
+   ```
+   
+   Откроется браузер на `http://localhost:3000`
 
-5. Build for production:
+7. **Build for production:**
+   ```bash
    npm run build
+   npm run preview  # тестирование production build
+   ```
 
-## Deployment (Vercel)
+## 🏗️ Tech Stack
 
-1. Install Vercel CLI: npm i -g vercel
-2. Run: vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy: vercel --prod
+- **Frontend:** React 18 + Vite
+- **Styling:** CSS Modules
+- **Telegram:** Bot API (direct fetch)
+- **Deployment:** Vercel/Netlify
+
+## 📁 Project Structure
+
+```
+src/
+├── components/       # React компоненты
+├── hooks/           # Custom hooks (useGameState)
+├── utils/           # Утилиты (AI, telegram, game logic)
+├── styles/          # Глобальные стили
+└── vite-env.d.ts   # TypeScript типы для env vars
+```
+
+## 🎮 Features
+
+- ✅ Игра против умного AI противника
+- ✅ Генерация 5-значных промокодов при победе
+- ✅ Уведомления в Telegram о результатах игры
+- ✅ Адаптивный дизайн для мобильных устройств
+- ✅ Оптимизированная производительность (React.memo, useCallback)
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+
+1. Install Vercel CLI:
+   ```bash
+   npm i -g vercel
+   ```
+
+2. Login:
+   ```bash
+   vercel login
+   ```
+
+3. Deploy:
+   ```bash
+   vercel
+   ```
+
+4. Add environment variables in Vercel Dashboard:
+   - Settings → Environment Variables
+   - Add `VITE_TELEGRAM_BOT_TOKEN`
+   - Add `VITE_TELEGRAM_CHAT_ID`
+
+5. Redeploy:
+   ```bash
+   vercel --prod
+   ```
+
+### Netlify
+
+1. Connect GitHub repository
+2. Build command: `npm run build`
+3. Publish directory: `dist`
+4. Add environment variables in Settings
+
+## 🐛 Troubleshooting
+
+### Telegram уведомления не работают
+
+1. Проверьте `.env` файл (правильные токен и chat_id)
+2. Убедитесь, что бот добавлен в группу/канал как администратор
+3. Проверьте консоль браузера на ошибки
+4. Используйте `getUpdates` API для отладки
+
+### Игра не запускается
+
+1. Убедитесь, что установлены зависимости: `npm install`
+2. Проверьте версию Node.js: `node --version` (требуется >= 14)
+3. Очистите кэш: `rm -rf node_modules && npm install`
+
+## 📝 Development Notes
+
+- Environment variables требуют перезапуска dev сервера
+- TypeScript типы в `vite-env.d.ts` для IntelliSense
+- Custom hook `useGameState` инкапсулирует игровую логику
+- Cell компонент использует `React.memo` для оптимизации
+
+## 📚 Documentation
+
+- [React Documentation](https://react.dev)
+- [Vite Documentation](https://vitejs.dev)
+- [Telegram Bot API](https://core.telegram.org/bots/api)
+
+## 📄 License
+
+MIT
 ```
 
 #### 9.2 Deployment to Vercel
@@ -636,7 +1049,7 @@ VITE_TELEGRAM_CHAT_ID=your_chat_id_here
 ### Core Components (Must Have)
 - [ ] `App.jsx` - Main game container with state management
 - [ ] `GameBoard.jsx` - 3x3 grid of cells
-- [ ] `Cell.jsx` - Individual cell with X/O display
+- [ ] `Cell.jsx` - 🆕 Individual cell with X/O display (с React.memo)
 - [ ] `StatusDisplay.jsx` - Current turn / game outcome
 - [ ] `PromoCodeDisplay.jsx` - Promo code on win
 - [ ] `ReplayButton.jsx` - Reset game button
@@ -645,7 +1058,10 @@ VITE_TELEGRAM_CHAT_ID=your_chat_id_here
 - [ ] `gameLogic.js` - Win/draw detection, available moves
 - [ ] `computerAI.js` - Smart random AI algorithm
 - [ ] `promoCodeGenerator.js` - Random 5-digit code
-- [ ] `telegramNotifier.js` - Send messages to Telegram
+- [ ] `telegramNotifier.js` - 🆕 Send messages to Telegram (улучшенная версия)
+
+### Custom Hooks (Optional but Recommended)
+- [ ] `hooks/useGameState.js` - 🆕 Game state management hook
 
 ### Styles (Must Have)
 - [ ] `global.css` - Reset, base styles
@@ -654,11 +1070,12 @@ VITE_TELEGRAM_CHAT_ID=your_chat_id_here
 
 ### Configuration (Must Have)
 - [ ] `package.json` - Dependencies
-- [ ] `vite.config.js` - Build config
+- [ ] `vite.config.js` - 🆕 Build config (с оптимизациями)
+- [ ] `vite-env.d.ts` - 🆕 TypeScript типы для env vars
 - [ ] `.env` - Environment variables (not committed)
 - [ ] `.env.example` - Template for env vars
 - [ ] `.gitignore` - Exclude .env, node_modules, dist
-- [ ] `README.md` - Setup instructions
+- [ ] `README.md` - 🆕 Setup instructions (расширенная версия)
 
 ---
 
@@ -773,9 +1190,35 @@ VITE_TELEGRAM_CHAT_ID=your_chat_id_here
 - [x] Determine task complexity
 - [x] Complete planning phase ✅
 - [x] Document technology decisions ✅
-- [ ] Complete creative phase (UI/UX refinement)
+- [x] Validate plan with Context7 ✅
+- [x] Apply Context7 recommendations ✅
+- [ ] Complete creative phase (UI/UX refinement - опционально)
 - [ ] Initialize React project
+- [ ] Configure Vite with optimizations 🆕
+- [ ] Create TypeScript env types 🆕
 - [ ] Implement game logic
-- [ ] Build UI components
-- [ ] Integrate Telegram
+- [ ] Build UI components (с React.memo) 🆕
+- [ ] Integrate Telegram (улучшенная версия) 🆕
+- [ ] Optionally: Create useGameState hook 🆕
 - [ ] Test & deploy
+
+---
+
+## 🆕 Context7 Improvements Applied
+
+**Performance Optimization:**
+- ✅ React.memo для Cell компонента
+- ✅ useCallback для обработчиков событий
+- ✅ Vite config с оптимизациями сборки
+
+**Developer Experience:**
+- ✅ TypeScript типы для env переменных (IntelliSense)
+- ✅ Детальная обработка ошибок в telegramNotifier
+- ✅ Расширенный README с troubleshooting
+
+**Code Quality:**
+- ✅ Custom Hook useGameState (опционально)
+- ✅ JSDoc документация
+- ✅ Валидация конфигурации
+
+**Все изменения обратно совместимы и не нарушают базовый план.**
