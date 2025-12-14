@@ -1,0 +1,52 @@
+/**
+ * Main App Component
+ * Uses Context7 optimizations: useGameState hook + useCallback
+ */
+
+import { useGameState } from './hooks/useGameState.js';
+import GameBoard from './components/GameBoard/GameBoard.jsx';
+import StatusDisplay from './components/StatusDisplay/StatusDisplay.jsx';
+import PromoCodeDisplay from './components/PromoCodeDisplay/PromoCodeDisplay.jsx';
+import ReplayButton from './components/ReplayButton/ReplayButton.jsx';
+import './styles/theme.css';
+
+function App() {
+  const { 
+    board, 
+    currentPlayer,
+    gameStatus, 
+    promoCode, 
+    isComputerThinking,
+    handlePlayerMove, 
+    resetGame 
+  } = useGameState();
+  
+  return (
+    <div className="app">
+      <h1>Крестики-Нолики</h1>
+      <p>Игра против компьютера</p>
+      
+      <StatusDisplay 
+        gameStatus={gameStatus}
+        currentPlayer={currentPlayer}
+        isComputerThinking={isComputerThinking}
+      />
+      
+      <GameBoard
+        board={board}
+        onCellClick={handlePlayerMove}
+        gameStatus={gameStatus}
+        isComputerThinking={isComputerThinking}
+      />
+      
+      <PromoCodeDisplay promoCode={promoCode} />
+      
+      <ReplayButton 
+        onClick={resetGame}
+        gameStatus={gameStatus}
+      />
+    </div>
+  );
+}
+
+export default App;

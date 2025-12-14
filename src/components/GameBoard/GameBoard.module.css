@@ -1,0 +1,29 @@
+/* GameBoard Component Styles */
+
+.gameBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+  max-width: 450px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+  .gameBoard {
+    max-width: 100%;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .gameBoard {
+    gap: 6px;
+    padding: var(--spacing-xs);
+  }
+}

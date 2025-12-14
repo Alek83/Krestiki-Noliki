@@ -1,0 +1,54 @@
+/* ReplayButton Component Styles */
+
+.replayButton {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  color: white;
+  padding: var(--spacing-sm) var(--spacing-xl);
+  border-radius: var(--radius-full);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: var(--spacing-lg) auto;
+  display: block;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
+  animation: fadeIn 0.5s ease;
+}
+
+.replayButton:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: var(--shadow-lg);
+}
+
+.replayButton:active {
+  transform: translateY(0) scale(1);
+}
+
+/* Animation */
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+  .replayButton {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .replayButton {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: 0.9375rem;
+    width: 100%;
+    max-width: 280px;
+  }
+}
