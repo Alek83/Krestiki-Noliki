@@ -69,33 +69,7 @@ body {
   position: relative;
 }
 
-/* Decorative line under header */
-.header::after {
-  content: '';
-  display: block;
-  width: 80px;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-primary-400) 50%,
-    transparent 100%
-  );
-  margin: var(--spacing-4) auto 0;
-  border-radius: 2px;
-  animation: lineExpand 0.8s var(--easing-emphasized) 0.4s backwards;
-}
-
-@keyframes lineExpand {
-  0% {
-    width: 0;
-    opacity: 0;
-  }
-  100% {
-    width: 80px;
-    opacity: 1;
-  }
-}
+/* Decorative line removed per user request */
 
 /* Subtitle specific styling */
 .subtitle {
