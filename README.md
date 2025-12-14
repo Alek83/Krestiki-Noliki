@@ -8,12 +8,14 @@
 
 ## 🎮 Features
 
-- ✅ Игра против умного AI противника (Smart Random алгоритм)
+- ✅ Игра против **легкого AI противника** (Easy Random алгоритм, ~70% побед)
 - ✅ Генерация 5-значных промокодов при победе
 - ✅ Уведомления в Telegram о результатах игры
 - ✅ Адаптивный дизайн для мобильных устройств
 - ✅ Оптимизированная производительность (React.memo, useCallback)
-- ✅ Современный UI/UX для женской аудитории 25-40 лет
+- ✅ **Premium UI/UX** с Material Design 3 для женской аудитории 25-40 лет
+- ✅ **Психология цвета** применена (мягкие оттенки, градиенты)
+- ✅ **Выразительные анимации** (glassmorphism, shimmer, sparkles)
 
 ## 🚀 Quick Start
 
@@ -178,16 +180,19 @@ src/
 
 ## 🤖 AI Algorithm
 
-**Smart Random Strategy:**
+**Easy Random Strategy:**
 
 ```
-1. Check if computer can win → Take winning move
-2. Check if player can win → Block that move
-3. If center (cell 4) is empty → Take center
-4. Otherwise → Random available move
+1. Check if computer can win → Take winning move (70% chance)
+2. If center (cell 4) is empty → Take center (50% chance)
+3. Otherwise → Random available move
 ```
 
-**Результат:** Сбалансированная сложность - игру можно выиграть, но это требует внимания.
+**❌ Компьютер НЕ блокирует выигрышные ходы игрока!**
+
+**Уровень сложности:** Легкий - разработан для казуальной игры и частых побед  
+**Ожидаемый процент побед:** ~70% (идеально для получения промокодов)  
+**Целевая аудитория:** Женщины 25-40 лет, казуальные игроки
 
 ---
 

@@ -42,36 +42,39 @@ function findBlockingMove(board) {
 }
 
 /**
- * Get the best computer move using Smart Random algorithm
- * Strategy:
- * 1. Check if computer can win → Take winning move
- * 2. Check if player can win → Block that move
- * 3. If center (4) is empty → Take center
- * 4. Otherwise → Random available move
+ * Get computer move using Easy Random algorithm
+ * Strategy (EASIER VERSION):
+ * 1. Check if computer can win → Take winning move (70% chance)
+ * 2. If center (4) is empty → Take center (50% chance)
+ * 3. Otherwise → Random available move
+ * 
+ * NOTE: Computer does NOT block player's winning moves anymore!
+ * This makes the game much easier to win.
  * 
  * @param {Array} board - Current board state
  * @returns {number} - Best move index
  */
 export function getComputerMove(board) {
-  // 1. Check if computer can win
+  const availableMoves = getAvailableMoves(board);
+  
+  // 1. Check if computer can win (but only 70% of the time)
   const winningMove = findWinningMove(board, 'O');
-  if (winningMove !== null) {
+  if (winningMove !== null && Math.random() < 0.7) {
+    console.log('Computer takes winning move (70% chance)');
     return winningMove;
   }
   
-  // 2. Check if need to block player
-  const blockingMove = findBlockingMove(board);
-  if (blockingMove !== null) {
-    return blockingMove;
-  }
+  // 2. REMOVED: Blocking logic (was here - made game too hard)
+  // This is the main change - computer won't block player anymore!
   
-  // 3. Take center if available
-  if (board[4] === null) {
+  // 3. Take center if available (but only 50% of the time)
+  if (board[4] === null && Math.random() < 0.5) {
+    console.log('Computer takes center (50% chance)');
     return 4;
   }
   
-  // 4. Random available move
-  const availableMoves = getAvailableMoves(board);
+  // 4. Random available move (most common now)
   const randomIndex = Math.floor(Math.random() * availableMoves.length);
+  console.log('Computer makes random move');
   return availableMoves[randomIndex];
 }
