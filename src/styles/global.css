@@ -63,18 +63,120 @@ body {
   }
 }
 
-/* Base heading styles */
-h1 {
-  font-size: clamp(1.5rem, 5vw, 2.5rem);
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: #333;
+/* Header container for title and subtitle */
+.header {
+  margin-bottom: var(--spacing-8);
+  position: relative;
 }
 
+/* Decorative line under header */
+.header::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-primary-400) 50%,
+    transparent 100%
+  );
+  margin: var(--spacing-4) auto 0;
+  border-radius: 2px;
+  animation: lineExpand 0.8s var(--easing-emphasized) 0.4s backwards;
+}
+
+@keyframes lineExpand {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  100% {
+    width: 80px;
+    opacity: 1;
+  }
+}
+
+/* Subtitle specific styling */
+.subtitle {
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  margin-bottom: 0;
+}
+
+/* Enhanced heading styles with Material Design 3 */
+h1 {
+  /* Larger, more prominent title */
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  margin-bottom: var(--spacing-2);
+  
+  /* Beautiful gradient text */
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-500) 0%,
+    var(--color-secondary-500) 50%,
+    var(--color-tertiary-500) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Text shadow for depth (applied to fallback) */
+  filter: drop-shadow(0 2px 8px rgba(233, 30, 99, 0.2));
+  
+  /* Letter spacing for elegance */
+  letter-spacing: -0.02em;
+  
+  /* Smooth animation on load */
+  animation: titleAppear 0.8s var(--easing-emphasized);
+}
+
+@keyframes titleAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0) drop-shadow(0 2px 8px rgba(233, 30, 99, 0.2));
+  }
+}
+
+/* Subtitle with enhanced styling */
 p {
-  font-size: clamp(0.875rem, 2vw, 1rem);
-  color: #757575;
-  margin-bottom: 1.5rem;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 400;
+  color: var(--color-text-light);
+  margin-bottom: var(--spacing-8);
+  
+  /* Subtle gradient */
+  background: linear-gradient(
+    135deg,
+    var(--color-text-light) 0%,
+    var(--color-secondary-300) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Letter spacing */
+  letter-spacing: 0.03em;
+  
+  /* Smooth animation on load */
+  animation: subtitleAppear 0.8s var(--easing-standard) 0.2s backwards;
+}
+
+@keyframes subtitleAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Button reset */

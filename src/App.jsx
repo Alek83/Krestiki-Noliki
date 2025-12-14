@@ -23,8 +23,10 @@ function App() {
   
   return (
     <div className="app">
-      <h1>Крестики-Нолики</h1>
-      <p>Игра против компьютера</p>
+      <div className="header">
+        <h1>Крестики-Нолики</h1>
+        <p className="subtitle">✨ Игра против компьютера ✨</p>
+      </div>
       
       <StatusDisplay 
         gameStatus={gameStatus}
