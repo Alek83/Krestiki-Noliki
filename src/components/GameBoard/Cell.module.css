@@ -1,23 +1,17 @@
-/* Cell Component Styles - Enhanced with Material Design 3 */
+/* Cell Component Styles - High contrast with smooth contours */
 
 .cell {
   aspect-ratio: 1;
   min-height: 80px;
   
-  /* Gradient background (60-30-10 rule - 60% neutral) */
-  background: linear-gradient(
-    145deg,
-    #ffffff 0%,
-    var(--color-primary-50) 100%
-  );
+  /* Clean white background for better contrast */
+  background: #ffffff;
   
-  /* Gradient border effect */
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  position: relative;
+  /* Defined border for separation */
+  border: 2px solid rgba(233, 30, 99, 0.2);
   
-  /* Material Design 3 shape */
-  border-radius: var(--shape-large);
+  /* Very smooth, rounded contours */
+  border-radius: 20px;
   
   cursor: pointer;
   display: flex;
@@ -25,26 +19,29 @@
   justify-content: center;
   font-size: 2.5rem;
   font-weight: 600;
+  position: relative;
   
-  /* Material Design 3 easing */
+  /* Smooth transitions */
   transition: all var(--duration-medium-2) var(--easing-emphasized);
   
-  /* Material Design 3 elevation-1 */
-  box-shadow: var(--elevation-1);
+  /* Subtle shadow for depth */
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-/* Animated gradient border on hover */
+/* Vibrant gradient border on hover */
 .cell::before {
   content: '';
   position: absolute;
-  inset: -2px;
-  border-radius: var(--shape-large);
-  padding: 2px;
+  inset: -3px;
+  border-radius: 20px;
+  padding: 3px;
   background: linear-gradient(
     135deg,
-    var(--color-primary-300),
-    var(--color-secondary-300),
-    var(--color-tertiary-300)
+    var(--color-primary-400),
+    var(--color-secondary-400),
+    var(--color-tertiary-400)
   );
   -webkit-mask: 
     linear-gradient(#fff 0 0) content-box, 
@@ -60,10 +57,22 @@
   opacity: 1;
 }
 
+/* Stronger hover effect with background tint */
 .cell:not(:disabled):hover {
-  /* Lift effect with Material Design 3 elevation */
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    var(--color-primary-100) 100%
+  );
+  border-color: var(--color-primary-300);
+}
+
+.cell:not(:disabled):hover {
+  /* Lift effect with stronger shadow */
   transform: translateY(-4px);
-  box-shadow: var(--elevation-2);
+  box-shadow: 
+    0 6px 20px rgba(233, 30, 99, 0.25),
+    0 3px 10px rgba(156, 39, 176, 0.15);
 }
 
 /* Active state - press down effect */
