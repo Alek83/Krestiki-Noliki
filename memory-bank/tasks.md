@@ -58,12 +58,711 @@ Create a complete Tic-Tac-Toe game with:
 4. **Testing Phase** - Validate functionality
 5. **Archive Phase** - Document completion
 
-### Technology Stack (To Be Determined)
+### Technology Stack ✅ DECIDED
 
-- Frontend: TBD (HTML/CSS/JS, React, Vue, etc.)
-- Backend/Bot: TBD (Node.js, Python, etc.)
-- Telegram Bot API
-- Deployment: TBD
+**Frontend Framework:** React with Vite
+- Component-based architecture for maintainability
+- React Hooks for state management
+- Fast dev server with Vite
+- No heavy build configuration needed
+
+**Styling:** CSS Modules + Modern CSS
+- Scoped styles per component
+- Responsive design with CSS Grid/Flexbox
+- CSS variables for theming
+- Animations with CSS transitions
+
+**Telegram Integration:** Direct Fetch API
+- No backend needed for MVP
+- Environment variables for bot token
+- Serverless function for production (Vercel/Netlify)
+
+**Development:**
+- Local: `npm run dev` (Vite dev server)
+- Production: Vercel/Netlify with serverless functions
+
+**Game AI:** Smart Random Algorithm
+- Check for winning move (take it)
+- Block player's winning move
+- Otherwise choose random available cell
+- Balanced difficulty - winnable but challenging
+
+**Promo Codes:** Crypto.getRandomValues()
+- 5-digit random generation (10000-99999)
+- No persistence required
+- No uniqueness validation needed
+
+---
+
+## 📋 DETAILED IMPLEMENTATION PLAN
+
+### Phase 1: Project Setup & Structure 🔧
+
+**Duration:** 30 minutes
+
+#### 1.1 Initialize React + Vite Project
+```bash
+npm create vite@latest . -- --template react
+npm install
+```
+
+**Files Created:**
+- `package.json` - Dependencies configuration
+- `vite.config.js` - Build configuration
+- `index.html` - HTML entry point
+- `src/main.jsx` - React entry point
+- `src/App.jsx` - Root component
+
+#### 1.2 Project Structure
+```
+src/
+├── components/
+│   ├── GameBoard/
+│   │   ├── GameBoard.jsx
+│   │   ├── GameBoard.module.css
+│   │   ├── Cell.jsx
+│   │   └── Cell.module.css
+│   ├── StatusDisplay/
+│   │   ├── StatusDisplay.jsx
+│   │   └── StatusDisplay.module.css
+│   ├── PromoCodeDisplay/
+│   │   ├── PromoCodeDisplay.jsx
+│   │   └── PromoCodeDisplay.module.css
+│   └── ReplayButton/
+│       ├── ReplayButton.jsx
+│       └── ReplayButton.module.css
+├── utils/
+│   ├── gameLogic.js          # Win detection, game rules
+│   ├── computerAI.js          # AI move generation
+│   ├── promoCodeGenerator.js  # Random code generation
+│   └── telegramNotifier.js    # Telegram API integration
+├── styles/
+│   ├── global.css             # Global styles, CSS variables
+│   └── theme.css              # Color scheme for target audience
+├── App.jsx                    # Main app component
+└── main.jsx                   # Entry point
+```
+
+#### 1.3 Configuration Files
+- `.env` - Environment variables (VITE_TELEGRAM_BOT_TOKEN, VITE_TELEGRAM_CHAT_ID)
+- `.env.example` - Template for environment variables
+- `.gitignore` - Add .env, node_modules, dist
+- `README.md` - Setup and usage instructions
+
+---
+
+### Phase 2: Core Game Logic 🎮
+
+**Duration:** 1-2 hours
+
+#### 2.1 Game State Management (`src/App.jsx`)
+```javascript
+const [board, setBoard] = useState(Array(9).fill(null))
+const [currentPlayer, setCurrentPlayer] = useState('X')  // X = Player, O = Computer
+const [gameStatus, setGameStatus] = useState('playing')  // playing, won, lost, draw
+const [promoCode, setPromoCode] = useState(null)
+```
+
+#### 2.2 Game Logic Utilities (`src/utils/gameLogic.js`)
+**Functions to implement:**
+- `checkWinner(board, player)` - Check if player won
+  - Returns: boolean
+  - Checks all 8 winning combinations
+  
+- `checkDraw(board)` - Check if board is full
+  - Returns: boolean
+  
+- `getAvailableMoves(board)` - Get empty cell indices
+  - Returns: array of indices
+
+**Winning Combinations:**
+```javascript
+const WINNING_COMBINATIONS = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],  // Rows
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],  // Columns
+  [0, 4, 8], [2, 4, 6]              // Diagonals
+];
+```
+
+#### 2.3 Computer AI (`src/utils/computerAI.js`)
+**Smart Random Algorithm:**
+```javascript
+function getComputerMove(board) {
+  // 1. Check if computer can win → take winning move
+  // 2. Check if player can win → block that move
+  // 3. If center (index 4) is empty → take it
+  // 4. Otherwise → random available cell
+}
+```
+
+**Helper functions:**
+- `findWinningMove(board, player)` - Find move that wins
+- `findBlockingMove(board)` - Find move that blocks player
+
+---
+
+### Phase 3: UI Components - Target Audience Design 🎨
+
+**Duration:** 2-3 hours
+
+#### Design Principles for Women 25-40:
+- **Colors:** Soft pastels, warm tones (rose, lavender, mint)
+- **Typography:** Clean, modern sans-serif (Inter, Poppins)
+- **Spacing:** Generous padding, not cramped
+- **Interactions:** Smooth transitions, hover effects
+- **Feedback:** Clear visual states (hover, active, disabled)
+
+#### 3.1 GameBoard Component
+**Features:**
+- 3x3 grid layout (CSS Grid)
+- Large, touchable cells (min 80px × 80px mobile)
+- Hover effects on available cells
+- Smooth transitions for marks appearing
+- Winning line animation (optional)
+
+**Props:**
+- `board` - Array of 9 cells
+- `onCellClick` - Handler for cell clicks
+- `gameStatus` - Disable clicks when game over
+
+#### 3.2 Cell Component
+**Features:**
+- Display X or O (or empty)
+- Custom styled marks (not default text)
+- Pulse animation when filled
+- Disabled state when occupied or game over
+
+**States:**
+- Empty → Available (hover effect)
+- Filled → Display mark with animation
+- Disabled → No interaction
+
+#### 3.3 StatusDisplay Component
+**Features:**
+- Current turn indicator ("Ваш ход" / "Ход компьютера")
+- Game outcome message
+- Animated transitions between states
+
+**Messages:**
+- Playing: "Ваш ход" / "Думаю..." (during computer turn)
+- Won: "Поздравляем! Вы победили! 🎉"
+- Lost: "Компьютер выиграл. Попробуйте ещё раз!"
+- Draw: "Ничья! Сыграем ещё?"
+
+#### 3.4 PromoCodeDisplay Component
+**Features:**
+- Large, prominent display (appears on win only)
+- Copy-to-clipboard functionality
+- Animated entrance (scale + fade in)
+- Decorative elements (confetti particles optional)
+
+**Layout:**
+```
+┌────────────────────────┐
+│  🎁 Ваш промокод:      │
+│                        │
+│     [1 2 3 4 5]       │
+│                        │
+│  [Скопировать]         │
+└────────────────────────┘
+```
+
+#### 3.5 ReplayButton Component
+**Features:**
+- Appears on game over (win/lose/draw)
+- Prominent call-to-action button
+- Hover/active states
+- "Сыграть ещё раз" text
+
+---
+
+### Phase 4: Telegram Integration 📱
+
+**Duration:** 1 hour
+
+#### 4.1 Setup Telegram Bot
+**Manual Steps (documented in README):**
+1. Open Telegram, search for @BotFather
+2. Send `/newbot` command
+3. Choose bot name and username
+4. Save bot token → Add to `.env` as `VITE_TELEGRAM_BOT_TOKEN`
+5. Create public group/channel for notifications
+6. Add bot to group as admin
+7. Get chat ID (send message, check via API or bot)
+8. Save chat ID → Add to `.env` as `VITE_TELEGRAM_CHAT_ID`
+
+#### 4.2 Notification Utility (`src/utils/telegramNotifier.js`)
+```javascript
+async function sendTelegramMessage(message) {
+  const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+  const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+  
+  const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+  
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text: message
+      })
+    });
+    
+    if (!response.ok) {
+      console.error('Telegram notification failed');
+    }
+  } catch (error) {
+    console.error('Telegram API error:', error);
+    // Don't block game flow
+  }
+}
+```
+
+**Messages:**
+- Win: `Победа! Промокод выдан: ${promoCode}`
+- Lose: `Проигрыш`
+
+#### 4.3 Integration Points
+- **On Player Win:** 
+  1. Generate promo code
+  2. Send Telegram notification (async)
+  3. Display promo code to user
+  
+- **On Player Loss:**
+  1. Send Telegram notification (async)
+  2. Show "try again" message
+
+---
+
+### Phase 5: Promo Code Generation 🎟️
+
+**Duration:** 30 minutes
+
+#### 5.1 Generator Utility (`src/utils/promoCodeGenerator.js`)
+```javascript
+function generatePromoCode() {
+  // Use crypto.getRandomValues for better randomness
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  
+  // Generate 5-digit code (10000-99999)
+  const code = (array[0] % 90000) + 10000;
+  return code.toString();
+}
+```
+
+**Features:**
+- Cryptographically secure random
+- Always 5 digits
+- No storage/validation needed
+- Called only on player win
+
+---
+
+### Phase 6: Game Flow Implementation 🔄
+
+**Duration:** 1-2 hours
+
+#### 6.1 Game Initialization
+```javascript
+function initializeGame() {
+  setBoard(Array(9).fill(null));
+  setCurrentPlayer('X');  // Player always starts
+  setGameStatus('playing');
+  setPromoCode(null);
+}
+```
+
+#### 6.2 Player Move Handler
+```javascript
+function handleCellClick(index) {
+  // Validation
+  if (gameStatus !== 'playing') return;
+  if (board[index] !== null) return;
+  if (currentPlayer !== 'X') return;  // Wait for computer
+  
+  // Make move
+  const newBoard = [...board];
+  newBoard[index] = 'X';
+  setBoard(newBoard);
+  
+  // Check outcome
+  if (checkWinner(newBoard, 'X')) {
+    handlePlayerWin();
+    return;
+  }
+  
+  if (checkDraw(newBoard)) {
+    handleDraw();
+    return;
+  }
+  
+  // Computer's turn
+  setCurrentPlayer('O');
+  setTimeout(() => makeComputerMove(newBoard), 500);  // Brief delay
+}
+```
+
+#### 6.3 Computer Move Handler
+```javascript
+function makeComputerMove(currentBoard) {
+  const moveIndex = getComputerMove(currentBoard);
+  
+  const newBoard = [...currentBoard];
+  newBoard[moveIndex] = 'O';
+  setBoard(newBoard);
+  
+  // Check outcome
+  if (checkWinner(newBoard, 'O')) {
+    handlePlayerLoss();
+    return;
+  }
+  
+  if (checkDraw(newBoard)) {
+    handleDraw();
+    return;
+  }
+  
+  // Player's turn
+  setCurrentPlayer('X');
+}
+```
+
+#### 6.4 Outcome Handlers
+```javascript
+function handlePlayerWin() {
+  const code = generatePromoCode();
+  setPromoCode(code);
+  setGameStatus('won');
+  sendTelegramMessage(`Победа! Промокод выдан: ${code}`);
+}
+
+function handlePlayerLoss() {
+  setGameStatus('lost');
+  sendTelegramMessage('Проигрыш');
+}
+
+function handleDraw() {
+  setGameStatus('draw');
+  // No Telegram notification for draw
+}
+```
+
+---
+
+### Phase 7: Styling & Responsive Design 💅
+
+**Duration:** 2-3 hours
+
+#### 7.1 Global Styles (`src/styles/global.css`)
+- CSS Reset
+- Box-sizing: border-box
+- Font family: Inter or Poppins from Google Fonts
+- Responsive base font size
+- Mobile-first approach
+
+#### 7.2 Theme Variables (`src/styles/theme.css`)
+```css
+:root {
+  /* Primary colors - soft, appealing palette */
+  --color-primary: #e91e63;      /* Rose */
+  --color-secondary: #9c27b0;    /* Purple */
+  --color-accent: #00bcd4;       /* Cyan */
+  
+  /* Neutrals */
+  --color-bg: #fafafa;           /* Light gray */
+  --color-surface: #ffffff;
+  --color-text: #333333;
+  --color-text-light: #757575;
+  
+  /* Game marks */
+  --color-player: #e91e63;       /* Rose/Pink for player */
+  --color-computer: #9c27b0;     /* Purple for computer */
+  
+  /* States */
+  --color-success: #4caf50;
+  --color-error: #f44336;
+  --color-hover: rgba(233, 30, 99, 0.1);
+  
+  /* Spacing */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+  
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+  --shadow-lg: 0 8px 16px rgba(0,0,0,0.2);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+}
+```
+
+#### 7.3 Responsive Breakpoints
+```css
+/* Mobile-first */
+.game-board {
+  /* Mobile (default): 320px+ */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  /* Tablet */
+  .game-board {
+    gap: 12px;
+    max-width: 400px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Desktop */
+  .game-board {
+    gap: 16px;
+    max-width: 450px;
+  }
+}
+```
+
+#### 7.4 Component-Specific Styles
+Each component has its own `.module.css` file:
+- Scoped styles (no conflicts)
+- BEM-like naming within module
+- Use CSS variables for consistency
+
+---
+
+### Phase 8: Testing & Quality Assurance 🧪
+
+**Duration:** 1-2 hours
+
+#### 8.1 Manual Testing Checklist
+- [ ] Game starts with empty board
+- [ ] Player can click any empty cell
+- [ ] Computer responds after player move
+- [ ] All 8 winning combinations work (player wins)
+- [ ] All 8 winning combinations work (computer wins)
+- [ ] Draw detection works (full board, no winner)
+- [ ] Promo code displays on win
+- [ ] Promo code is always 5 digits
+- [ ] Telegram message sent on win (with code)
+- [ ] Telegram message sent on loss
+- [ ] Replay button works (resets game)
+- [ ] Cannot click occupied cells
+- [ ] Cannot click during computer's turn
+- [ ] Hover effects work on available cells
+- [ ] Mobile responsive (test on phone)
+- [ ] Works in Chrome, Firefox, Safari, Edge
+
+#### 8.2 Edge Cases
+- [ ] Rapid clicking doesn't break game
+- [ ] Network error doesn't crash app (Telegram API down)
+- [ ] Multiple games in a row work correctly
+- [ ] Game state doesn't persist incorrectly
+
+#### 8.3 UX Testing
+- [ ] Visually appealing for target audience
+- [ ] Easy to understand without instructions
+- [ ] Touch targets large enough on mobile (44px+)
+- [ ] Feedback is immediate and clear
+- [ ] Animations are smooth (not jarring)
+
+---
+
+### Phase 9: Documentation & Deployment 📝
+
+**Duration:** 1 hour
+
+#### 9.1 README.md
+```markdown
+# Крестики-Нолики (Tic-Tac-Toe)
+
+## Setup
+
+1. Install dependencies:
+   npm install
+
+2. Create Telegram Bot:
+   - Message @BotFather on Telegram
+   - Send /newbot
+   - Save token
+
+3. Create .env file:
+   VITE_TELEGRAM_BOT_TOKEN=your_bot_token
+   VITE_TELEGRAM_CHAT_ID=your_chat_id
+
+4. Run locally:
+   npm run dev
+
+5. Build for production:
+   npm run build
+
+## Deployment (Vercel)
+
+1. Install Vercel CLI: npm i -g vercel
+2. Run: vercel
+3. Add environment variables in Vercel dashboard
+4. Deploy: vercel --prod
+```
+
+#### 9.2 Deployment to Vercel
+**Steps:**
+1. Push code to GitHub
+2. Connect repository to Vercel
+3. Add environment variables in Vercel dashboard:
+   - `VITE_TELEGRAM_BOT_TOKEN`
+   - `VITE_TELEGRAM_CHAT_ID`
+4. Deploy (automatic on push)
+
+**Alternative: Netlify**
+Similar process, also supports environment variables
+
+#### 9.3 .env.example
+```
+VITE_TELEGRAM_BOT_TOKEN=your_bot_token_here
+VITE_TELEGRAM_CHAT_ID=your_chat_id_here
+```
+
+---
+
+## 🎯 COMPONENT CHECKLIST
+
+### Core Components (Must Have)
+- [ ] `App.jsx` - Main game container with state management
+- [ ] `GameBoard.jsx` - 3x3 grid of cells
+- [ ] `Cell.jsx` - Individual cell with X/O display
+- [ ] `StatusDisplay.jsx` - Current turn / game outcome
+- [ ] `PromoCodeDisplay.jsx` - Promo code on win
+- [ ] `ReplayButton.jsx` - Reset game button
+
+### Utility Modules (Must Have)
+- [ ] `gameLogic.js` - Win/draw detection, available moves
+- [ ] `computerAI.js` - Smart random AI algorithm
+- [ ] `promoCodeGenerator.js` - Random 5-digit code
+- [ ] `telegramNotifier.js` - Send messages to Telegram
+
+### Styles (Must Have)
+- [ ] `global.css` - Reset, base styles
+- [ ] `theme.css` - CSS variables for colors/spacing
+- [ ] Component-specific `.module.css` files
+
+### Configuration (Must Have)
+- [ ] `package.json` - Dependencies
+- [ ] `vite.config.js` - Build config
+- [ ] `.env` - Environment variables (not committed)
+- [ ] `.env.example` - Template for env vars
+- [ ] `.gitignore` - Exclude .env, node_modules, dist
+- [ ] `README.md` - Setup instructions
+
+---
+
+## 📅 IMPLEMENTATION TIMELINE
+
+### Session 1: Foundation (1-2 hours)
+- [x] Project planning (completed)
+- [ ] Initialize Vite + React project
+- [ ] Set up project structure
+- [ ] Create component files (empty)
+- [ ] Configure environment
+
+### Session 2: Game Logic (2-3 hours)
+- [ ] Implement game state in App.jsx
+- [ ] Build gameLogic.js utilities
+- [ ] Build computerAI.js
+- [ ] Test game logic in console
+
+### Session 3: UI Components (3-4 hours)
+- [ ] GameBoard component + styles
+- [ ] Cell component + styles
+- [ ] StatusDisplay component
+- [ ] PromoCodeDisplay component
+- [ ] ReplayButton component
+- [ ] Global styles + theme
+
+### Session 4: Integration (2-3 hours)
+- [ ] Promo code generator
+- [ ] Telegram notifier
+- [ ] Wire up game flow
+- [ ] Test full game cycle
+
+### Session 5: Polish & Deploy (2-3 hours)
+- [ ] Responsive design fixes
+- [ ] Animations & transitions
+- [ ] Cross-browser testing
+- [ ] Documentation
+- [ ] Deploy to Vercel/Netlify
+
+**Total Estimated Time:** 10-15 hours
+
+---
+
+## ⚠️ TECHNICAL RISKS & MITIGATIONS
+
+### Risk 1: Telegram Bot Token Exposure (Client-Side)
+**Severity:** HIGH
+**Impact:** Token could be extracted from client code
+**Mitigation:** 
+- For MVP: Accept risk, document in README
+- For Production: Move to serverless function (Vercel/Netlify Functions)
+- Alternative: Use environment variables, don't commit to Git
+
+### Risk 2: AI Too Easy/Hard
+**Severity:** MEDIUM
+**Impact:** Game not engaging
+**Mitigation:**
+- Implement "smart random" algorithm (balanced)
+- Test with target audience
+- Adjustable difficulty in future version
+
+### Risk 3: Telegram API Rate Limits
+**Severity:** LOW
+**Impact:** Messages may fail if too many games
+**Mitigation:**
+- Handle errors gracefully (don't crash game)
+- Consider throttling in future
+- Show user feedback if notification fails
+
+### Risk 4: Cross-Browser Compatibility
+**Severity:** LOW
+**Impact:** May not work in older browsers
+**Mitigation:**
+- Use standard APIs (no experimental features)
+- Test in major browsers
+- Add browser compatibility note to README
+
+---
+
+## 🔄 CREATIVE PHASE NOTES
+
+**UI/UX Design Decisions Required:**
+
+1. **Color Palette** - Needs finalization
+   - Primary: Rose/Pink vs Lavender vs Mint?
+   - Recommend: Rose (#e91e63) as primary
+   
+2. **Typography** - Font selection
+   - Options: Inter, Poppins, Nunito
+   - Recommend: Poppins (friendly, modern)
+
+3. **Animations** - Level of animation
+   - Minimal: Transitions only
+   - Moderate: Transitions + entrance effects
+   - Rich: + Confetti on win
+   - Recommend: Moderate
+
+4. **Promo Code Display** - Visual treatment
+   - Simple card with code
+   - Decorative card with icons
+   - Full-screen celebration modal
+   - Recommend: Decorative card (not intrusive)
+
+**These will be addressed in Creative Phase if needed.**
 
 ---
 
@@ -72,6 +771,11 @@ Create a complete Tic-Tac-Toe game with:
 - [x] Initialize Memory Bank structure
 - [x] Create project brief
 - [x] Determine task complexity
-- [ ] Complete creative phase (UI/UX design)
-- [ ] Complete planning phase
-- [ ] Begin implementation
+- [x] Complete planning phase ✅
+- [x] Document technology decisions ✅
+- [ ] Complete creative phase (UI/UX refinement)
+- [ ] Initialize React project
+- [ ] Implement game logic
+- [ ] Build UI components
+- [ ] Integrate Telegram
+- [ ] Test & deploy
