@@ -1,0 +1,5 @@
+# Cursor IDE configuration
+.cursor/
+
+# Custom modes
+custom_modes/
